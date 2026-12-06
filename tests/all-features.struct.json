@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://example.org/meta-fixture",
+  "$import": "https://example.org/meta-fixture/types",
+  "name": "MetaFixture",
+  "$uses": [
+    "JSONStructureAlternateNames",
+    "JSONStructureUnits",
+    "JSONStructureImport",
+    "JSONStructureConditionalComposition",
+    "JSONStructureValidation",
+    "JSONStructureSemanticAnnotations",
+    "JSONStructureRelations"
+  ],
+  "$root": "#/definitions/Envelope",
+  "definitions": {
+    "Parent": {
+      "type": "object",
+      "identity": ["id"],
+      "properties": { "id": { "type": "int32" } },
+      "required": ["id"]
+    },
+    "Reading": {
+      "type": "object",
+      "properties": {
+        "parentId": { "type": "int32" },
+        "label": { "type": { "$ref": "#/definitions/ImportedLabel" } },
+        "temperature": {
+          "type": "double",
+          "ucumUnit": "Cel",
+          "symbol": "\u00b0C",
+          "minimum": -50,
+          "semanticRole": "observationValue",
+          "concepts": [{
+            "reference": "https://example.org/terms/AirTemperature",
+            "kind": "skos-concept",
+            "descriptions": { "default": "Air temperature.", "en": "Air temperature." }
+          }]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["READY", "DONE"],
+          "altnames": { "json": "status" },
+          "altenums": {
+            "json": { "READY": "R", "DONE": "D" },
+            "description": { "READY": "Ready for use." }
+          }
+        }
+      },
+      "required": ["parentId", "state"],
+      "relations": {
+        "parent": {
+          "targettype": { "$ref": "#/definitions/Parent" },
+          "properties": ["parentId"],
+          "cardinality": "single",
+          "scope": "#/parents"
+        }
+      },
+      "allOf": [{
+        "type": "object",
+        "properties": { "state": { "type": "string", "minLength": 1 } },
+        "additionalProperties": true
+      }]
+    },
+    "Envelope": {
+      "type": "object",
+      "properties": {
+        "parents": { "type": "array", "items": { "type": { "$ref": "#/definitions/Parent" } } },
+        "reading": { "type": { "$ref": "#/definitions/Reading" } }
+      },
+      "required": ["parents", "reading"]
+    }
+  }
+}

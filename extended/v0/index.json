@@ -1,389 +1,1852 @@
 {
-  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$schema": "https://json-structure.org/meta/base/v0/#",
   "$id": "https://json-structure.org/meta/extended/v0/#",
-  "$import": "https://json-structure.org/meta/core/v0/#",
+  "$import": "https://json-structure.org/meta/base/v0/#",
   "$uses": [
-    "JSONStructureImport"
+    "JSONStructureImport",
+    "JSONStructureUnits",
+    "JSONStructureValidation",
+    "JSONStructureConditionalComposition"
   ],
   "$offers": {
-    "JSONStructureAlternateNames": [
-      "#/definitions/features/JSONStructureAlternateNamesAddIn",
-      "#/definitions/features/JSONStructureAlternateSymbolsAddIn"
+    "JSONStructureSemanticAnnotations": [
+      "#/definitions/semanticAnnotations/features/ConceptsAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationPropertyAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationArrayAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationMapAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationSetAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationChoiceAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationRecordObjectAddIn",
+      "#/definitions/semanticAnnotations/features/ObservationRecordTupleAddIn"
     ],
-    "JSONStructureUnits": [
-      "#/definitions/features/UnitsPropertyAddIn",
-      "#/definitions/features/UnitsArrayAddIn",
-      "#/definitions/features/UnitsMapAddIn"
+    "JSONStructureRelations": [
+      "#/definitions/relationsExtension/features/RelationsObjectAddIn",
+      "#/definitions/relationsExtension/features/RelationsTupleAddIn"
     ],
-    "JSONStructureImport": "#/definitions/features/ImportAddIn",
-    "JSONStructureConditionalComposition": "#/definitions/features/CompositionObjectAddIn",
-    "JSONStructureValidation": [
-      "#/definitions/features/NumberValidationAddIn",
-      "#/definitions/features/StringValidationAddIn",
-      "#/definitions/features/StringFormatAddIn",
-      "#/definitions/features/ArrayValidationAddIn",
-      "#/definitions/features/ObjectValidationAddIn"
-    ]
+    "JSONStructureBindings": "#/definitions/relationsExtension/features/BindingsDocumentAddIn"
   },
   "$root": "#/definitions/SchemaDocument",
   "name": "JSONStructureExtended",
   "definitions": {
-    "features": {
-      "JSONStructureAlternateNamesAddIn": {
-        "type": "object",
-        "abstract": true,
-        "description": "Feature for alternate names annotation.",
-        "$extends": "#/definitions/Property",
-        "properties": {
-          "altnames": {
-            "type": "map",
-            "values": {
+    "semanticAnnotations": {
+      "features": {
+        "ConceptsAddIn": {
+          "name": "ConceptsAddIn",
+          "abstract": true,
+          "description": "Vocabulary annotations. concepts MAY occur on a type definition and on a property, collection item, map value, or choice member schema.",
+          "$extends": "#/definitions/NoType",
+          "type": "object",
+          "properties": {
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1,
+              "description": "Non-empty array of external term identities that the annotated node denotes."
+            }
+          }
+        },
+        "ObservationPropertyAddIn": {
+          "name": "ObservationAddIn",
+          "abstract": true,
+          "description": "Observation and temporal annotations carried directly on a property schema.",
+          "$extends": "#/definitions/Property",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              },
+              "description": "Identity of the observable that a result member carries."
+            },
+            "semanticRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SemanticRole"
+              },
+              "description": "Role the annotated member plays in an observation record."
+            },
+            "derivation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Derivation"
+              },
+              "description": "How the annotated value was obtained."
+            },
+            "statistic": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Statistic"
+              },
+              "description": "Summary function applied. Present if and only if derivation is 'statistic'."
+            },
+            "phenomenonTimeRelation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/PhenomenonTimeRelation"
+              },
+              "description": "How the annotated value relates to the phenomenon time of its record."
+            },
+            "supportPeriod": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SupportPeriod"
+              },
+              "description": "Length of the phenomenon-time period the annotated value characterizes, and which boundary of it the anchoring position occupies. Permitted only where phenomenonTimeRelation is 'interval' or 'accumulation'."
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              },
+              "description": "Temporal reference system in which the annotated position is expressed."
+            },
+            "cadence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Cadence"
+              },
+              "description": "Expected recurrence pattern of the annotated temporal position."
+            },
+            "referenceRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ReferenceRole"
+              },
+              "description": "Role the annotated member plays within a meta-type."
+            },
+            "codedValues": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CodedValues"
+              },
+              "description": "External code list the annotated coded value is drawn from."
+            },
+            "measurementConditioning": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/MeasurementConditioning"
+              },
+              "description": "Frequency weighting, time weighting, and level reference the annotated scalar measurement carries."
+            }
+          }
+        },
+        "ObservationArrayAddIn": {
+          "name": "ObservationAddIn",
+          "abstract": true,
+          "description": "Observation and temporal annotations carried on an array type, applying to its items.",
+          "$extends": "#/definitions/ArrayType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              }
+            },
+            "semanticRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SemanticRole"
+              }
+            },
+            "derivation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Derivation"
+              }
+            },
+            "statistic": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Statistic"
+              }
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              }
+            },
+            "cadence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Cadence"
+              }
+            },
+            "codedValues": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CodedValues"
+              }
+            },
+            "measurementConditioning": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/MeasurementConditioning"
+              }
+            }
+          }
+        },
+        "ObservationSetAddIn": {
+          "name": "ObservationAddIn",
+          "abstract": true,
+          "description": "Observation and temporal annotations carried on a set type, applying to its items.",
+          "$extends": "#/definitions/SetType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              }
+            },
+            "semanticRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SemanticRole"
+              }
+            },
+            "derivation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Derivation"
+              }
+            },
+            "statistic": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Statistic"
+              }
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              }
+            },
+            "cadence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Cadence"
+              }
+            },
+            "codedValues": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CodedValues"
+              }
+            },
+            "measurementConditioning": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/MeasurementConditioning"
+              }
+            }
+          }
+        },
+        "ObservationMapAddIn": {
+          "name": "ObservationAddIn",
+          "abstract": true,
+          "description": "Observation and temporal annotations carried on a map type, applying to its values.",
+          "$extends": "#/definitions/MapType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              }
+            },
+            "semanticRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SemanticRole"
+              }
+            },
+            "derivation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Derivation"
+              }
+            },
+            "statistic": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Statistic"
+              }
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              }
+            },
+            "cadence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Cadence"
+              }
+            },
+            "codedValues": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CodedValues"
+              }
+            },
+            "measurementConditioning": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/MeasurementConditioning"
+              }
+            }
+          }
+        },
+        "ObservationChoiceAddIn": {
+          "name": "ObservationAddIn",
+          "abstract": true,
+          "description": "Observation and temporal annotations carried on a choice type, applying to its members.",
+          "$extends": "#/definitions/ChoiceType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              }
+            },
+            "semanticRole": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SemanticRole"
+              }
+            },
+            "derivation": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Derivation"
+              }
+            },
+            "statistic": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Statistic"
+              }
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              }
+            },
+            "cadence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Cadence"
+              }
+            },
+            "codedValues": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CodedValues"
+              }
+            },
+            "measurementConditioning": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/MeasurementConditioning"
+              }
+            }
+          }
+        },
+        "ObservationRecordObjectAddIn": {
+          "name": "ObservationRecordAddIn",
+          "abstract": true,
+          "description": "Annotations that an object type carries and that bind existing members of it.",
+          "$extends": "#/definitions/ObjectType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              },
+              "description": "Identity of the observable that the annotated observation record describes."
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              },
+              "description": "Temporal reference system of a temporal type, binding an existing member."
+            },
+            "coordinateReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CoordinateReferenceSystem"
+              },
+              "description": "Spatial coordinate reference system, binding existing members as ordered coordinates."
+            },
+            "vectorReferenceFrames": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/VectorReferenceFrames"
+              },
+              "description": "Reference frames on whose axes the components of vector quantities are resolved, binding existing members as ordered components."
+            },
+            "tensorReferenceFrames": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TensorReferenceFrames"
+              },
+              "description": "Reference frames on whose axes the components of tensor quantities are resolved, binding existing members as indexed components."
+            },
+            "frameTransforms": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/FrameTransforms"
+              },
+              "description": "Transformations from one reference frame to another, binding existing members as their components."
+            },
+            "linearReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/LinearReferenceSystem"
+              },
+              "description": "Linear reference system, binding existing members as linear element, measure, and direction."
+            },
+            "colorSpaces": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ColorSpaces"
+              },
+              "description": "Color spaces in which channel values are expressed, binding existing members as ordered channels."
+            },
+            "audioChannels": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/AudioChannels"
+              },
+              "description": "Audio channel groups in which sample values are interpreted, binding existing members as ordered channels."
+            },
+            "spectralBands": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SpectralBands"
+              },
+              "description": "Spectral band sets onto which multiband components are resolved, binding existing members as ordered bands."
+            }
+          }
+        },
+        "ObservationRecordTupleAddIn": {
+          "name": "ObservationRecordAddIn",
+          "abstract": true,
+          "description": "Annotations that a tuple type carries and that bind existing members of it.",
+          "$extends": "#/definitions/TupleType",
+          "type": "object",
+          "properties": {
+            "observedProperty": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ObservedProperty"
+              }
+            },
+            "temporalReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TemporalReferenceSystem"
+              }
+            },
+            "coordinateReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/CoordinateReferenceSystem"
+              }
+            },
+            "vectorReferenceFrames": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/VectorReferenceFrames"
+              }
+            },
+            "tensorReferenceFrames": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TensorReferenceFrames"
+              }
+            },
+            "frameTransforms": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/FrameTransforms"
+              }
+            },
+            "linearReferenceSystem": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/LinearReferenceSystem"
+              }
+            },
+            "colorSpaces": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ColorSpaces"
+              }
+            },
+            "audioChannels": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/AudioChannels"
+              }
+            },
+            "spectralBands": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SpectralBands"
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "ReferencedDefinition": {
+          "abstract": true,
+          "type": "object",
+          "description": "Abstract base for an annotation that identifies a definition by reference and classifies it by kind.",
+          "properties": {
+            "reference": {
+              "type": [
+                "uri",
+                {
+                  "$ref": "#/definitions/TypeReference"
+                }
+              ],
+              "description": "Absolute URI identifying the definition, or a type reference { \"$ref\": <JSON Pointer> } to a shareable type definition in the annotated schema."
+            },
+            "kind": {
+              "type": "string",
+              "description": "Classification of the referenced definition. Open enumeration."
+            }
+          },
+          "required": [
+            "reference",
+            "kind"
+          ]
+        },
+        "Concept": {
+          "type": "object",
+          "description": "One external term identity. The kind enumeration is open.",
+          "properties": {
+            "description": {
               "type": "string"
+            },
+            "descriptions": {
+              "type": "map",
+              "values": {
+                "type": "string"
+              },
+              "description": "Default or language-tagged text; requires JSONStructureAlternateNames."
+            },
+            "reference": {
+              "type": "string",
+              "description": "Identifier text interpreted according to kind."
+            },
+            "kind": {
+              "type": "string",
+              "description": "Sort of term identified. Values defined by the specification are 'rdfs-class', 'rdf-property', 'owl-class', 'owl-object-property', 'owl-datatype-property', 'skos-concept', and 'dcterms-property'. The enumeration is open."
             }
-          }
-        }
-      },
-      "JSONStructureAlternateSymbolsAddIn": {
-        "type": "object",
-        "abstract": true,
-        "description": "Feature for alternate symbols annotation.",
-        "$extends": "#/definitions/Property",
-        "properties": {
-          "altsymbols": {
-            "type": "map",
-            "values": {
-              "type": { "$ref": "#/definitions/features/AltsymbolSymbols" }
+          },
+          "required": [
+            "reference",
+            "kind"
+          ],
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "rdfs-class",
+                  "rdf-property",
+                  "owl-class",
+                  "owl-object-property",
+                  "owl-datatype-property",
+                  "skos-concept",
+                  "dcterms-property"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": true
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "uri"
+              }
+            },
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+                  }
+                },
+                "additionalProperties": true
+              }
+            ],
+            "additionalProperties": true
+          },
+          "additionalProperties": false
+        },
+        "ObservedProperty": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Identity of an observable. The kind enumeration is open.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of observable definition identified. The enumeration is open."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
             }
-          }
-        }
-      },
-      "AltsymbolSymbols": {
-        "type": "map",
-        "description": "Mapping for alternate symbol values.",
-        "values": {
-          "type": "string"
-        }
-      },
-      "UnitsPropertyAddIn": {
-        "name": "UnitsAddIn",
-        "abstract": true,
-        "description": "Feature for unit annotations on property types.",
-        "$extends": "#/definitions/Property",
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "description": "Unit of measurement (e.g., 'kg', 'm', 's')."
-          }
+          },
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "UnitsArrayAddIn": {
-        "name": "UnitsAddIn",
-        "abstract": true,
-        "description": "Feature for unit annotations on array types.",
-        "$extends": "#/definitions/ArrayType",
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "description": "Unit of measurement (e.g., 'kg', 'm', 's')."
-          }
+        "SemanticRole": {
+          "type": "string",
+          "description": "Closed enumeration of observation roles.",
+          "enum": [
+            "observationValue",
+            "resultQuality",
+            "featureOfInterest",
+            "proximateFeatureOfInterest",
+            "ultimateFeatureOfInterest",
+            "observingProcedure",
+            "phenomenonTime",
+            "resultTime",
+            "effectiveTime",
+            "phenomenonTimeStart",
+            "phenomenonTimeEnd",
+            "effectiveTimeStart",
+            "effectiveTimeEnd",
+            "ingestionTime",
+            "scheduledTime",
+            "actualTime",
+            "forecastIssueTime",
+            "forecastLeadDuration",
+            "status"
+          ]
         },
-        "additionalProperties": false
-      },
-      "UnitsMapAddIn": {
-        "name": "UnitsAddIn",
-        "abstract": true,
-        "description": "Feature for unit annotations on map types.",
-        "$extends": "#/definitions/MapType",
-        "type": "object",
-        "properties": {
-          "unit": {
-            "type": "string",
-            "description": "Unit of measurement (e.g., 'kg', 'm', 's')."
-          }
+        "Derivation": {
+          "type": "string",
+          "description": "Closed enumeration stating how a value was obtained.",
+          "enum": [
+            "measured",
+            "statistic",
+            "calculated",
+            "estimated",
+            "modeled"
+          ]
         },
-        "additionalProperties": false
-      },
-      "ImportAddIn": {
-        "description": "Feature that enables importing definitions from another namespace.",
-        "name": "ImportAddIn",
-        "abstract": true,
-        "$extends": "#/definitions/Namespace",
-        "type": "map",
-        "values": {
+        "UnparameterizedStatistic": {
+          "type": "string",
+          "description": "Closed enumeration of summary functions that take no parameter.",
+          "enum": [
+            "mean",
+            "median",
+            "mode",
+            "minimum",
+            "maximum",
+            "sum",
+            "count",
+            "standardDeviation",
+            "variance",
+            "range"
+          ]
+        },
+        "ParameterizedStatistic": {
+          "type": "object",
+          "description": "A summary function that takes a parameter, together with its parameter.",
+          "properties": {
+            "function": {
+              "type": "string",
+              "description": "Closed enumeration of summary functions that take a parameter.",
+              "enum": [
+                "percentile",
+                "nthHighest",
+                "nthLowest"
+              ]
+            },
+            "percentile": {
+              "type": "double",
+              "description": "Percentile rank. Present if and only if function is 'percentile'.",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 100
+            },
+            "rank": {
+              "type": "int32",
+              "description": "Position from the end of the ordered set. Present if and only if function is 'nthHighest' or 'nthLowest'.",
+              "minimum": 2
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "function"
+          ],
+          "additionalProperties": false
+        },
+        "Statistic": {
           "type": [
             {
-              "$ref": "#/definitions/ObjectType"
+              "$ref": "#/definitions/semanticAnnotations/annotations/UnparameterizedStatistic"
             },
             {
-              "$ref": "#/definitions/ArrayType"
-            },
-            {
-              "$ref": "#/definitions/MapType"
-            },
-            {
-              "$ref": "#/definitions/Namespace"
-            },
-            {
-              "$ref": "#/definitions/features/ImportAddInReference"
+              "$ref": "#/definitions/semanticAnnotations/annotations/ParameterizedStatistic"
             }
+          ],
+          "description": "Summary function that produced a result from a set of values. The string form names a function that takes no parameter; the object form names a parameterized function and carries its parameter."
+        },
+        "PhenomenonTimeRelation": {
+          "type": "string",
+          "description": "Closed enumeration relating a value to the phenomenon time of its record.",
+          "enum": [
+            "instant",
+            "untilNext",
+            "interval",
+            "accumulation"
+          ]
+        },
+        "ReferenceRole": {
+          "type": "string",
+          "description": "Closed enumeration of roles within a meta-type.",
+          "enum": [
+            "position",
+            "linearElement",
+            "measure",
+            "direction"
+          ]
+        },
+        "SupportPeriodAnchor": {
+          "type": "string",
+          "description": "Closed enumeration stating which boundary of a support period the anchoring position occupies.",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "SupportPeriod": {
+          "type": "object",
+          "description": "Length of the phenomenon-time period a result characterizes, and which boundary of that period the anchoring position occupies.",
+          "properties": {
+            "length": {
+              "type": "any",
+              "description": "Positive interval in the temporal reference system applicable to the anchoring position. A Core duration for datetime, date, or time."
+            },
+            "anchor": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SupportPeriodAnchor"
+              },
+              "description": "Whether the anchoring position opens or closes the period."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "length",
+            "anchor"
+          ],
+          "additionalProperties": false
+        },
+        "SortOrder": {
+          "type": "string",
+          "description": "Closed enumeration stating how encoded ordering runs relative to time.",
+          "enum": [
+            "forward",
+            "backward"
+          ]
+        },
+        "FixedCadence": {
+          "type": "object",
+          "description": "Cadence with a regular period. period is REQUIRED when kind is 'fixed'.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fixed"
+            },
+            "period": {
+              "type": "any",
+              "description": "Positive interval in the applicable temporal reference system. A Core duration for datetime, date, or time."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "period"
+          ],
+          "additionalProperties": false
+        },
+        "UnscheduledCadence": {
+          "type": "object",
+          "description": "Cadence without a regular period. period is prohibited.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "irregular",
+                "onChange"
+              ]
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "Cadence": {
+          "type": [
+            {
+              "$ref": "#/definitions/semanticAnnotations/annotations/FixedCadence"
+            },
+            {
+              "$ref": "#/definitions/semanticAnnotations/annotations/UnscheduledCadence"
+            }
+          ],
+          "description": "Expected recurrence pattern of a temporal position."
+        },
+        "TemporalReferenceSystem": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Temporal reference system in which a position is expressed.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of system identified. Values defined by the specification are 'ogc-trs', 'ogc-temporal-crs', and 'type'. The enumeration is open."
+            },
+            "position": {
+              "type": "string",
+              "description": "Name of the member that carries the temporal position. REQUIRED when the annotation is attached to an object or tuple."
+            },
+            "sortOrder": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/SortOrder"
+              },
+              "description": "Direction of the encoded ordering relative to time. Defaults to 'forward'."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "CoordinateReferenceSystem": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Spatial coordinate reference system binding existing members as ordered coordinates.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of system identified. Values defined by the specification are 'ogc-crs', 'epsg', and 'type'. The enumeration is open."
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Non-empty ordered array of distinct member names, one per coordinate axis, in axis order."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "coordinates"
+          ],
+          "additionalProperties": false
+        },
+        "VectorReferenceFrame": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "One reference frame on whose axes the components of a vector quantity are resolved, binding existing members as ordered components.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of frame identified. Values defined by the specification are 'ogc-crs', 'epsg', and 'type'. The enumeration is open."
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Non-empty ordered array of distinct member names, one per frame axis, in axis order."
+            },
+            "variance": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Variance"
+              },
+              "description": "How the components respond to a change of frame. Defaults to 'contravariant'."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        },
+        "VectorReferenceFrames": {
+          "type": "array",
+          "description": "Non-empty array of vector reference frames, one per vector quantity carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/VectorReferenceFrame"
+            }
+          },
+          "minItems": 1
+        },
+        "Variance": {
+          "type": "string",
+          "description": "Closed enumeration stating how components respond to a change of frame.",
+          "enum": [
+            "contravariant",
+            "covariant"
+          ]
+        },
+        "FrameReference": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Reference to one reference frame, by absolute URI or by type reference to a meta-type.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of frame identified. Values defined by the specification are 'ogc-crs', 'epsg', and 'type'. The enumeration is open."
+            },
+            "variance": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/Variance"
+              },
+              "description": "How the index in this position responds to a change of frame. Defaults to 'contravariant'."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "TensorComponent": {
+          "type": "object",
+          "description": "One component of a tensor, giving its index in each frame and the member that carries it.",
+          "properties": {
+            "index": {
+              "type": "array",
+              "items": {
+                "type": "int32",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "description": "Non-negative integers, one per entry in frames, giving the position of this component."
+            },
+            "property": {
+              "type": "string",
+              "description": "Name of the member carrying this component."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "index",
+            "property"
+          ],
+          "additionalProperties": false
+        },
+        "TensorComponents": {
+          "type": "array",
+          "description": "Non-empty array of indexed tensor components.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/TensorComponent"
+            }
+          },
+          "minItems": 1
+        },
+        "TensorReferenceFrame": {
+          "type": "object",
+          "description": "One tensor quantity, bound to the frames whose axes its indices range over.",
+          "properties": {
+            "frames": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/FrameReference"
+                }
+              },
+              "minItems": 2,
+              "description": "Frames whose axes the indices range over, in index order. The number of entries is the rank of the tensor."
+            },
+            "components": {
+              "type": [
+                "string",
+                {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/TensorComponents"
+                }
+              ],
+              "description": "Either the name of a member holding an array nested to the rank of the tensor, first frame outermost, or an array of components each stating its own index."
+            },
+            "symmetry": {
+              "type": "string",
+              "enum": [
+                "symmetric",
+                "skewSymmetric",
+                "none"
+              ],
+              "description": "How positions named by no component are determined. Permitted only where frames has exactly two entries naming the same frame."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "frames",
+            "components"
+          ],
+          "additionalProperties": false
+        },
+        "TensorReferenceFrames": {
+          "type": "array",
+          "description": "Non-empty array of tensor quantities carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/TensorReferenceFrame"
+            }
+          },
+          "minItems": 1
+        },
+        "TransformEncoding": {
+          "type": "string",
+          "description": "Closed enumeration naming the arrangement of numbers that carries a transformation.",
+          "enum": [
+            "quaternion",
+            "axisAngle",
+            "eulerAngles",
+            "rotationMatrix",
+            "homogeneousMatrix"
+          ]
+        },
+        "RotationSequence": {
+          "type": "string",
+          "description": "Closed enumeration of the twelve axis sequences for intrinsic Euler rotations. The leftmost letter names the axis of the first rotation.",
+          "enum": [
+            "XYX",
+            "XYZ",
+            "XZX",
+            "XZY",
+            "YXY",
+            "YXZ",
+            "YZX",
+            "YZY",
+            "ZXY",
+            "ZXZ",
+            "ZYX",
+            "ZYZ"
+          ]
+        },
+        "TransformComponentNames": {
+          "type": "array",
+          "description": "Ordered array of distinct member names in the order this specification fixes for the encoding: three for eulerAngles, four for quaternion and axisAngle.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "FrameTransform": {
+          "type": "object",
+          "description": "One transformation carrying coordinates in the from frame into coordinates in the to frame.",
+          "properties": {
+            "from": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/FrameReference"
+              },
+              "description": "Frame the transformation carries coordinates out of. variance is prohibited here."
+            },
+            "to": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/FrameReference"
+              },
+              "description": "Frame the transformation carries coordinates into. variance is prohibited here."
+            },
+            "encoding": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/TransformEncoding"
+              },
+              "description": "Arrangement of numbers that carries the transformation."
+            },
+            "components": {
+              "type": [
+                "string",
+                {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/TransformComponentNames"
+                },
+                {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/TensorComponents"
+                }
+              ],
+              "description": "For quaternion, axisAngle, and eulerAngles, an ordered array of member names. For rotationMatrix and homogeneousMatrix, either the name of a member holding an array nested twice, row outermost, or an array of components each stating its own index, row first."
+            },
+            "rotationSequence": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/RotationSequence"
+              },
+              "description": "Axis sequence of the three intrinsic rotations. Present if and only if encoding is 'eulerAngles'."
+            },
+            "translation": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "description": "Names of the three members carrying the origin offset, resolved on the axes of the to frame in that frame's axis order. Prohibited when encoding is 'homogeneousMatrix'."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "encoding",
+            "components"
+          ],
+          "additionalProperties": false
+        },
+        "FrameTransforms": {
+          "type": "array",
+          "description": "Non-empty array of transformations carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/FrameTransform"
+            }
+          },
+          "minItems": 1
+        },
+        "AlphaMode": {
+          "type": "string",
+          "description": "Closed enumeration stating how channel values stand to an opacity value.",
+          "enum": [
+            "straight",
+            "premultiplied"
+          ]
+        },
+        "ColorTransfer": {
+          "type": "string",
+          "description": "Closed enumeration stating whether channel values carry the transfer function of the identified space or are proportional to light.",
+          "enum": [
+            "asDefined",
+            "linear"
+          ]
+        },
+        "ColorSpace": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Color space in which channel values held in members of the annotated type are expressed.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of definition identified. Values defined by the specification are 'itu', 'iec', 'cie', 'icc-profile', 'icc-registry', and 'type'. The enumeration is open."
+            },
+            "codePoints": {
+              "type": "array",
+              "items": {
+                "type": "int32",
+                "minimum": 0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "description": "Color primaries, transfer characteristics, matrix coefficients, and video full range flag of ITU-T H.273, in that order."
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Non-empty ordered array of distinct member names, one per channel of the space, in the order the identified definition declares them."
+            },
+            "alpha": {
+              "type": "string",
+              "description": "Name of the member carrying opacity. Distinct from every name in channels."
+            },
+            "alphaMode": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/AlphaMode"
+              },
+              "description": "How the channel values stand to the opacity value. Permitted only where alpha is present. Defaults to 'straight'."
+            },
+            "transfer": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/ColorTransfer"
+              },
+              "description": "Whether the channel values carry the transfer function of the identified space. Defaults to 'asDefined'."
+            },
+            "illuminant": {
+              "type": "string",
+              "description": "Standard illuminant the values are relative to, using a designation of CIE 015."
+            },
+            "observer": {
+              "type": "string",
+              "description": "Standard colorimetric observer the values are relative to. Values defined by the specification are 'cie-1931-2' and 'cie-1964-10'. The enumeration is open."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "channels"
+          ],
+          "additionalProperties": false
+        },
+        "ColorSpaces": {
+          "type": "array",
+          "description": "Non-empty array of color spaces carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/ColorSpace"
+            }
+          },
+          "minItems": 1
+        },
+        "AudioChannel": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "One audio channel group. The kind enumeration is open; levelReference and encoding are closed.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of definition identified. Values defined by the specification are 'itu' and 'type'. The enumeration is open."
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Non-empty ordered array of distinct member names, one per channel of the layout, in the order the identified definition declares them."
+            },
+            "levelReference": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/LevelReference"
+              },
+              "description": "What the sample amplitudes are relative to. Defaults to 'fullScale'."
+            },
+            "encoding": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/AudioEncoding"
+              },
+              "description": "How the stored numbers stand to amplitude. Defaults to 'linear'."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "channels"
+          ],
+          "additionalProperties": false
+        },
+        "AudioChannels": {
+          "type": "array",
+          "description": "Non-empty array of audio channel groups carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/AudioChannel"
+            }
+          },
+          "minItems": 1
+        },
+        "LevelReference": {
+          "type": "string",
+          "description": "What a level or a sample amplitude is relative to. Values defined by the specification are 'fullScale' and 'soundPressure'. Any other value is an absolute URI identifying another reference. The enumeration is open."
+        },
+        "AudioEncoding": {
+          "type": "string",
+          "description": "How the stored numbers stand to amplitude. Values defined by the specification are 'linear', 'float', 'aLaw', and 'muLaw'. Any other value is an absolute URI identifying another encoding. The enumeration is open."
+        },
+        "SpectralBand": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "One spectral band set. The kind and calibration enumerations are open.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of definition identified. Values defined by the specification are 'sensor' and 'type'. The enumeration is open."
+            },
+            "bands": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Non-empty ordered array of distinct member names, one per band of the set, in the order the identified definition declares them."
+            },
+            "calibration": {
+              "type": "string",
+              "description": "What physical quantity each band value is. Values defined by the specification are 'digitalNumber', 'radiance', and 'reflectance'. The enumeration is open."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "bands"
+          ],
+          "additionalProperties": false
+        },
+        "SpectralBands": {
+          "type": "array",
+          "description": "Non-empty array of spectral band sets carried by the annotated type.",
+          "items": {
+            "type": {
+              "$ref": "#/definitions/semanticAnnotations/annotations/SpectralBand"
+            }
+          },
+          "minItems": 1
+        },
+        "CodedValues": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Code list the annotated coded value is drawn from. The kind enumeration is open.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of register the identified list belongs to. Values defined by the specification are 'wmo-codes', 'iso', 'unlocode', 'icao', 'iata', 'iana', 'icd', 'snomed-ct', 'loinc', 'atc', 'unspsc', and 'type'. The enumeration is open."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "MeasurementConditioning": {
+          "type": "object",
+          "description": "Frequency weighting, time weighting, and level reference a scalar measurement carries. At least one member is present; the enumerations are open.",
+          "properties": {
+            "weighting": {
+              "type": "string",
+              "description": "Frequency weighting. Values defined by the specification are 'a', 'c', and 'z'. The enumeration is open."
+            },
+            "timeWeighting": {
+              "type": "string",
+              "description": "Time weighting. Values defined by the specification are 'fast' and 'slow'. The enumeration is open."
+            },
+            "levelReference": {
+              "type": {
+                "$ref": "#/definitions/semanticAnnotations/annotations/LevelReference"
+              },
+              "description": "What the level is relative to."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "LinearReferenceSystem": {
+          "$extends": "#/definitions/semanticAnnotations/annotations/ReferencedDefinition",
+          "type": "object",
+          "description": "Linear reference system binding existing members as linear element, measure, and direction.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Sort of system identified. Values defined by the specification are 'lrs-network' and 'type'. The enumeration is open."
+            },
+            "linearElement": {
+              "type": "string",
+              "description": "Name of the member that identifies the linear element."
+            },
+            "measure": {
+              "type": "string",
+              "description": "Name of the member that carries the measure along the linear element."
+            },
+            "measureEnd": {
+              "type": "string",
+              "description": "Name of the member that carries the end measure of a linear extent."
+            },
+            "direction": {
+              "type": "string",
+              "description": "Name of the member that carries the direction of measurement."
+            },
+            "description": {
+              "type": "string"
+            },
+            "concepts": {
+              "type": "array",
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/semanticAnnotations/annotations/Concept"
+                }
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "linearElement",
+            "measure"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "relationsExtension": {
+      "features": {
+        "BindingsDocumentAddIn": {
+          "name": "BindingsDocumentAddIn",
+          "abstract": true,
+          "$extends": "#/definitions/SchemaDocument",
+          "type": "object",
+          "properties": {
+            "constructors": {
+              "type": "map",
+              "values": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/Construction"
+                }
+              }
+            },
+            "matches": {
+              "type": "map",
+              "values": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/Match"
+                }
+              }
+            }
+          }
+        },
+        "RelationsObjectAddIn": {
+          "name": "RelationsObjectAddIn",
+          "abstract": true,
+          "description": "Identity and relation declarations carried on an object type definition.",
+          "$extends": "#/definitions/ObjectType",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "identity": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/relations/Identity"
+              },
+              "description": "Properties whose combined values uniquely identify an instance of the annotated type."
+            },
+            "relations": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/relations/RelationMap"
+              },
+              "description": "Relationships the annotated type declares to other types."
+            }
+          }
+        },
+        "RelationsTupleAddIn": {
+          "name": "RelationsTupleAddIn",
+          "abstract": true,
+          "description": "Identity and relation declarations carried on a tuple type definition.",
+          "$extends": "#/definitions/TupleType",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "tuple"
+              ]
+            },
+            "identity": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/relations/Identity"
+              },
+              "description": "Properties whose combined values uniquely identify an instance of the annotated type."
+            },
+            "relations": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/relations/RelationMap"
+              },
+              "description": "Relationships the annotated type declares to other types."
+            }
+          }
+        }
+      },
+      "bindings": {
+        "InputSelector": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            },
+            "property": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "property"
+          ]
+        },
+        "RoleSelector": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string"
+            },
+            "property": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "role",
+            "property"
+          ]
+        },
+        "ComputedAssignment": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string",
+              "description": "A CESQL 1.0 scalar expression over the declared variables."
+            },
+            "variables": {
+              "type": "map",
+              "values": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/InputSelector"
+                }
+              }
+            }
+          },
+          "required": [
+            "expression",
+            "variables"
+          ]
+        },
+        "Role": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": {
+                "$ref": "#/definitions/TypeReference"
+              }
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "RoleMap": {
+          "type": "map",
+          "values": {
+            "type": {
+              "$ref": "#/definitions/relationsExtension/bindings/Role"
+            }
+          }
+        },
+        "Output": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": {
+                "$ref": "#/definitions/TypeReference"
+              }
+            },
+            "properties": {
+              "type": "map",
+              "values": {
+                "type": [
+                  {
+                    "$ref": "#/definitions/relationsExtension/bindings/InputSelector"
+                  },
+                  {
+                    "$ref": "#/definitions/relationsExtension/bindings/ComputedAssignment"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "properties"
+          ]
+        },
+        "Construction": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/bindings/RoleMap"
+              }
+            },
+            "outputs": {
+              "type": "map",
+              "values": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/Output"
+                }
+              }
+            }
+          },
+          "required": [
+            "inputs",
+            "outputs"
+          ]
+        },
+        "Comparison": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/bindings/RoleSelector"
+              }
+            },
+            "right": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/bindings/RoleSelector"
+              }
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ]
+        },
+        "Bound": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "Match": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": {
+                "$ref": "#/definitions/relationsExtension/bindings/RoleMap"
+              }
+            },
+            "equals": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/Comparison"
+                }
+              }
+            },
+            "bounds": {
+              "type": "map",
+              "values": {
+                "type": {
+                  "$ref": "#/definitions/relationsExtension/bindings/Bound"
+                }
+              }
+            }
+          },
+          "required": [
+            "roles",
+            "equals"
           ]
         }
       },
-      "ImportAddInReference": {
-        "name": "ImportAddIn",
-        "description": "Feature reference for imported definitions.",
-        "type": "object",
-        "properties": {
-          "$import": {
-            "type": "uri",
-            "description": "A reference to an existing namespace definition"
-          },
-          "$importdefs": {
-            "type": "uri",
-            "description": "A reference to an existing namespace definition"
-          }
-        }
-      },
-      "CompositionObjectAddIn": {
-        "name": "CompositionObjectAddIn",
-        "abstract": true,
-        "description": "Feature for composition constraints such as anyOf, oneOf, allOf, not, if, then, and else.",
-        "$extends": "#/definitions/NoType",
-        "type": "object",
-        "properties": {
-          "anyOf": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "oneOf": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "allOf": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "not": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "if": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "then": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          },
-          "else": {
-            "type": [
-              {
-                "$ref": "#/definitions/TypeReference"
-              },
-              {
-                "$ref": "#/definitions/PrimitiveType"
-              },
-              {
-                "$ref": "#/definitions/TypeUnion"
-              }
-            ]
-          }
-        }
-      },
-      "NumberValidationAddIn": {
-        "name": "NumberValidationAddIn",
-        "abstract": true,
-        "description": "Feature for numeric validations (e.g., minimum, maximum, multipleOf).",
-        "$extends": "#/definitions/OptionalPrimitiveType",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "number",
-              "integer",
-              "float",
-              "double",
-              "decimal",
-              "int32",
-              "uint32",
-              "int64",
-              "uint64",
-              "int128",
-              "uint128"
-            ]
-          },
-          "minimum": {
-            "type": "number"
-          },
-          "maximum": {
-            "type": "number"
-          },
-          "exclusiveMinimum": {
-            "type": "boolean"
-          },
-          "exclusiveMaximum": {
-            "type": "boolean"
-          },
-          "multipleOf": {
-            "type": "number"
-          }
-        }
-      },
-      "StringValidationAddIn": {
-        "name": "StringValidationAddIn",
-        "abstract": true,
-        "description": "Feature for string validations (e.g., minLength, maxLength, pattern).",
-        "$extends": "#/definitions/OptionalPrimitiveType",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "string"
-            ]
-          },
-          "minLength": {
-            "type": "integer"
-          },
-          "maxLength": {
-            "type": "integer"
-          },
-          "pattern": {
+      "relations": {
+        "Identity": {
+          "type": "array",
+          "items": {
             "type": "string"
-          }
-        }
-      },
-      "StringFormatAddIn": {
-        "name": "StringFormatAddIn",
-        "abstract": true,
-        "description": "Feature for specifying string formats (e.g., email, uri).",
-        "$extends": "#/definitions/OptionalPrimitiveType",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "string"
-            ]
           },
-          "format": {
-            "type": "string",
-            "enum": [
-              "email",
-              "hostname",
-              "ipv4",
-              "ipv6",
-              "uri",
-              "uri-reference",
-              "uri-template",
-              "json-pointer",
-              "relative-json-pointer",
-              "regex"
-            ]
-          }
-        }
-      },
-      "ArrayValidationAddIn": {
-        "name": "ArrayValidationAddIn",
-        "abstract": true,
-        "description": "Feature for validating array constraints (e.g., minItems, maxItems, uniqueItems).",
-        "$extends": "#/definitions/ArrayType",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "array"
-            ]
+          "description": "Names of properties defined in the properties map of the annotated type. The combination of their values uniquely identifies an instance within its identity scope."
+        },
+        "RelationMap": {
+          "type": "map",
+          "values": {
+            "type": {
+              "$ref": "#/definitions/relationsExtension/relations/Relation"
+            }
           },
-          "minItems": {
-            "type": "integer"
+          "description": "Relation declarations keyed by relation name. Relation names obey the identifier rules for property names and share a namespace with the properties of the same type."
+        },
+        "Relation": {
+          "type": "object",
+          "description": "A single relationship declared by the containing type.",
+          "properties": {
+            "targettype": {
+              "type": {
+                "$ref": "#/definitions/TypeReference"
+              },
+              "description": "Reference to the type the relation refers to. The referenced type carries an identity declaration."
+            },
+            "cardinality": {
+              "type": "string",
+              "enum": [
+                "single",
+                "multiple"
+              ],
+              "description": "Whether the relation refers to exactly one target instance, or to zero or more."
+            },
+            "scope": {
+              "type": [
+                "jsonpointer",
+                {
+                  "$ref": "#/definitions/relationsExtension/relations/ScopePointerArray"
+                }
+              ],
+              "description": "Location, or locations, within the schema document at which instances of the target type are found. Absent when the relation is resolved outside the document."
+            },
+            "qualifiertype": {
+              "type": {
+                "$ref": "#/definitions/TypeReference"
+              },
+              "description": "Reference to a type whose properties qualify the relationship itself."
+            }
           },
-          "maxItems": {
-            "type": "integer"
+          "required": [
+            "targettype",
+            "cardinality"
+          ]
+        },
+        "ScopePointerArray": {
+          "type": "array",
+          "items": {
+            "type": "jsonpointer"
           },
-          "uniqueItems": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ObjectValidationAddIn": {
-        "name": "ObjectValidationAddIn",
-        "abstract": true,
-        "description": "Feature for validating object constraints (e.g., minProperties, maxProperties).",
-        "$extends": "#/definitions/ObjectType",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "object"
-            ]
-          },
-          "minProperties": {
-            "type": "integer"
-          },
-          "maxProperties": {
-            "type": "integer"
-          }
+          "description": "JSON Pointers to schema locations at which instances of the target type are found."
         }
       }
     }

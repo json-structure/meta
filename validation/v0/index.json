@@ -1,13 +1,17 @@
 {
-    "$schema": "https://json-structure.org/meta/extended/v0/#",
-    "$id": "https://json-structure.org/meta/validation/v0/#",
-    "$import": "https://json-structure.org/meta/extended/v0/#",
-    "$uses": [
-      "JSONStructureAlternateNames",
-      "JSONStructureUnits",
-      "JSONStructureImport",
-      "JSONStructureConditionalComposition",
-      "JSONStructureValidation"
-    ],
-    "$root": "#/definitions/SchemaDocument"
+  "$schema": "https://json-structure.org/meta/extended/v0/#",
+  "$id": "https://json-structure.org/meta/validation/v0/#",
+  "$import": "https://json-structure.org/meta/extended/v0/#",
+  "$uses": [
+    "JSONStructureImport",
+    "#/definitions/extensionFeatures/NumberValidationAddIn",
+    "#/definitions/extensionFeatures/StringValidationAddIn",
+    "#/definitions/extensionFeatures/StringFormatAddIn",
+    "#/definitions/extensionFeatures/ArrayValidationAddIn",
+    "#/definitions/extensionFeatures/ObjectValidationAddIn",
+    "#/definitions/extensionFeatures/UnitsAddIn",
+    "#/definitions/extensionFeatures/CompositionAddIn"
+  ],
+  "$root": "#/definitions/SchemaDocument",
+  "name": "JSONStructureValidation"
 }

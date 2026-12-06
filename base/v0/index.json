@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$id": "https://json-structure.org/meta/base/v0/#",
+  "$import": "https://json-structure.org/meta/core/v0/#",
+  "$uses": [
+    "JSONStructureImport"
+  ],
+  "$offers": {
+    "JSONStructureAlternateNames": [
+      "#/definitions/extensionFeatures/AlternateNamesAddIn",
+      "#/definitions/extensionFeatures/OptionNamesAddIn"
+    ],
+    "JSONStructureUnits": "#/definitions/extensionFeatures/UnitsAddIn",
+    "JSONStructureConditionalComposition": "#/definitions/extensionFeatures/CompositionAddIn",
+    "JSONStructureValidation": [
+      "#/definitions/extensionFeatures/NumberValidationAddIn",
+      "#/definitions/extensionFeatures/StringValidationAddIn",
+      "#/definitions/extensionFeatures/StringFormatAddIn",
+      "#/definitions/extensionFeatures/ArrayValidationAddIn",
+      "#/definitions/extensionFeatures/ObjectValidationAddIn"
+    ]
+  },
+  "$root": "#/definitions/SchemaDocument",
+  "name": "JSONStructureBase",
+  "definitions": {
+    "extensionFeatures": {
+      "AlternateNamesAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "altnames": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            }
+          },
+          "descriptions": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            }
+          },
+          "altenums": {
+            "type": "map",
+            "values": {
+              "type": "map",
+              "values": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "OptionNamesAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/OptionEntry",
+        "properties": {
+          "altnames": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UnitsAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "ucumUnit": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "symbols": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NumberValidationAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "minimum": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "maximum": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "exclusiveMinimum": {
+            "type": "boolean"
+          },
+          "exclusiveMaximum": {
+            "type": "boolean"
+          },
+          "multipleOf": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      },
+      "StringValidationAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "minLength": {
+            "type": "integer"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "minGraphemes": {
+            "type": "integer"
+          },
+          "maxGraphemes": {
+            "type": "integer"
+          }
+        }
+      },
+      "StringFormatAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "email",
+              "hostname",
+              "ipv4",
+              "ipv6",
+              "uri",
+              "uri-reference",
+              "uri-template",
+              "json-pointer",
+              "relative-json-pointer",
+              "regex"
+            ]
+          }
+        }
+      },
+      "ArrayValidationAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "minItems": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "uniqueItems": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ObjectValidationAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "minProperties": {
+            "type": "integer"
+          },
+          "maxProperties": {
+            "type": "integer"
+          }
+        }
+      },
+      "CompositionAddIn": {
+        "type": "object",
+        "abstract": true,
+        "$extends": "#/definitions/NoType",
+        "properties": {
+          "allOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "anyOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "oneOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "not": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "if": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "then": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "else": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          }
+        }
+      },
+      "ConstraintFragment": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A description of the type"
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "any"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "default": {
+            "type": "any"
+          },
+          "const": {
+            "type": "any"
+          },
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/OptionEntry"
+              }
+            }
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "precision": {
+            "type": "integer"
+          },
+          "scale": {
+            "type": "integer"
+          },
+          "contentEncoding": {
+            "type": "string"
+          },
+          "contentCompression": {
+            "type": "string"
+          },
+          "contentMediaType": {
+            "type": "string"
+          },
+          "uuidEncoding": {
+            "type": "string",
+            "enum": [
+              "rfc9562",
+              "base32hex"
+            ]
+          },
+          "properties": {
+            "type": "map",
+            "values": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "items": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "values": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "choices": {
+            "type": "map",
+            "values": {
+              "type": {
+                "$ref": "#/definitions/Property"
+              }
+            }
+          },
+          "selector": {
+            "type": "string"
+          },
+          "tuple": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "propertyOrder": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": {
+            "type": [
+              {
+                "$ref": "#/definitions/PropertyNameArray"
+              },
+              {
+                "$ref": "#/definitions/ArrayOfPropertyNameArray"
+              }
+            ],
+            "description": "The required properties of the object"
+          },
+          "abstract": {
+            "type": "boolean"
+          },
+          "$extends": {
+            "type": [
+              "jsonpointer",
+              {
+                "$ref": "#/definitions/TypeReferenceArray"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              {
+                "$ref": "#/definitions/TypeReference"
+              }
+            ]
+          },
+          "minimum": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "maximum": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "exclusiveMinimum": {
+            "type": "boolean"
+          },
+          "exclusiveMaximum": {
+            "type": "boolean"
+          },
+          "multipleOf": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "minLength": {
+            "type": "integer"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "minGraphemes": {
+            "type": "integer"
+          },
+          "maxGraphemes": {
+            "type": "integer"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "email",
+              "hostname",
+              "ipv4",
+              "ipv6",
+              "uri",
+              "uri-reference",
+              "uri-template",
+              "json-pointer",
+              "relative-json-pointer",
+              "regex"
+            ]
+          },
+          "minItems": {
+            "type": "integer"
+          },
+          "maxItems": {
+            "type": "integer"
+          },
+          "uniqueItems": {
+            "type": "boolean"
+          },
+          "minProperties": {
+            "type": "integer"
+          },
+          "maxProperties": {
+            "type": "integer"
+          },
+          "allOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "anyOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "oneOf": {
+            "type": "array",
+            "items": {
+              "type": {
+                "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+              }
+            }
+          },
+          "not": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "if": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "then": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "else": {
+            "type": {
+              "$ref": "#/definitions/extensionFeatures/ConstraintFragment"
+            }
+          },
+          "type": {
+            "type": {
+              "$ref": "#/definitions/Type"
+            }
+          }
+        }
+      }
+    }
+  }
+}
