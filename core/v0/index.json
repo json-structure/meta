@@ -61,16 +61,11 @@
                             "string",
                             "number",
                             "boolean",
-                            "null"
+                            "null",
+                            {
+                                "$ref": "#/definitions/OpenEnumMarker"
+                            }
                         ]
-                    }
-                },
-                "options": {
-                    "type": "array",
-                    "items": {
-                        "type": {
-                            "$ref": "#/definitions/OptionEntry"
-                        }
                     }
                 },
                 "maxLength": {
@@ -763,26 +758,6 @@
                 "uint16"
             ]
         },
-        "OptionEntry": {
-            "type": "object",
-            "properties": {
-                "key": {
-                    "type": [
-                        "string",
-                        "number",
-                        "boolean",
-                        "null"
-                    ]
-                },
-                "description": {
-                    "type": "string"
-                }
-            },
-            "required": [
-                "key"
-            ],
-            "additionalProperties": false
-        },
         "ImportReference": {
             "type": "object",
             "properties": {
@@ -885,6 +860,11 @@
                 "int16",
                 "uint16"
             ]
+        },
+        "OpenEnumMarker": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
         }
     }
 }

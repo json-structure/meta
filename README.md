@@ -1,8 +1,8 @@
 # JSON Structure Meta-Schema Documents
 
 `extended/v0` offers Alternate Names, Units, Import, Conditional Composition,
-Validation, Semantic Annotations, and Relations together. Bindings is a separate
-feature and is not selected by Relations.
+Validation, Semantic Annotations, and Relations together. This profile tracks
+the published drafts and does not offer the separate Bindings proposal.
 
 `base/v0` contains shared Core-targeted feature definitions. Extended imports
 Base and contains generated Semantic Annotations and Relations contributions.
@@ -32,6 +32,9 @@ node .\sync-extensions.mjs --check
 The optional positional arguments select the Semantic Annotations and Relations
 source JSON files. Generated profiles are not edited independently.
 
+The Core profile accepts an empty object as the open-enumeration marker in
+`enum`. It does not define an `options` keyword.
+
 The Core shape corrections are prerequisites for composition: pointer-valued
 offers and inheritance, primitive union members, schema-root fields, and abstract
 openness. Profile validation checks shapes; semantic applicability, imported
@@ -46,4 +49,4 @@ node --test .\tests\profiles.test.mjs
 
 The tests assemble advertised contributions and check metadata shapes with the
 SDK. They do not certify semantic execution or native SDK support for the
-proposed nullable-facet rules.
+nullable-facet rules or open-enumeration instance behavior.

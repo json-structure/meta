@@ -58,10 +58,10 @@ definitions.Type.type = [
 definitions.TypeUnion.items = {
   type: [{ $ref: '#/definitions/PrimitiveTypeName' }, { $ref: '#/definitions/TypeReference' }]
 };
-definitions.OptionEntry = {
+delete definitions.OptionEntry;
+definitions.OpenEnumMarker = {
   type: 'object',
-  properties: { key: { type: ['string', 'number', 'boolean', 'null'] }, description: text },
-  required: ['key'],
+  properties: {},
   additionalProperties: false
 };
 const extendsType = { type: ['jsonpointer', { $ref: '#/definitions/TypeReferenceArray' }] };
@@ -73,8 +73,7 @@ Object.assign(common, {
   examples: array({ type: 'any' }),
   default: { type: 'any' },
   const: { type: 'any' },
-  enum: array({ type: ['string', 'number', 'boolean', 'null'] }),
-  options: array(ref('OptionEntry')),
+  enum: array({ type: ['string', 'number', 'boolean', 'null', { $ref: '#/definitions/OpenEnumMarker' }] }),
   maxLength: count,
   precision: count,
   scale: count,
@@ -94,6 +93,7 @@ Object.assign(common, {
   extends: keyword('extends', extendsType),
   additionalProperties: { type: ['boolean', { $ref: '#/definitions/TypeReference' }] }
 });
+delete common.options;
 for (const name of ['ObjectType', 'TupleType', 'ChoiceType']) {
   definitions[name].properties.extends = keyword('extends', extendsType);
 }
@@ -155,7 +155,6 @@ const altnames = feature('AlternateNamesAddIn', {
   descriptions: map(text),
   altenums: map(map(text))
 });
-const optionNames = feature('OptionNamesAddIn', { altnames: map(text) }, 'OptionEntry');
 const units = feature('UnitsAddIn', {
   unit: text, ucumUnit: text, currency: text, symbol: text, symbols: map(text)
 });
@@ -197,7 +196,7 @@ const base = {
   $schema: ids.core, $id: ids.base, $import: ids.core,
   $uses: ['JSONStructureImport', 'JSONStructureKeywordNames'],
   $offers: {
-    JSONStructureAlternateNames: [altnames, optionNames],
+    JSONStructureAlternateNames: altnames,
     JSONStructureUnits: units,
     JSONStructureConditionalComposition: composition,
     JSONStructureValidation: [numberValidation, stringValidation, stringFormats, arrayValidation, objectValidation]

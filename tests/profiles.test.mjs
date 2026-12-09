@@ -214,6 +214,19 @@ test('nullable facets fit the proposed metadata shape and Validation retains its
   assert.deepEqual(relations.definitions.relations, relations.definitions.relationsExtension.relations);
 });
 
+test('enum accepts the empty open marker, not an arbitrary object or options keyword', () => {
+  const core = profile('core');
+  const { validate } = effective([], core);
+  const doc = {
+    $schema: core.$id, $id: 'https://example.org/status', name: 'Status',
+    type: 'string', enum: ['idle', {}]
+  };
+  const valid = validate(doc);
+  assert.equal(valid.isValid, true, JSON.stringify(valid.errors));
+  assert.equal(validate({ ...doc, enum: ['idle', { key: 'busy' }] }).isValid, false);
+  assert.equal(validate({ ...doc, options: [{ key: 'busy' }] }).isValid, false);
+});
+
 test('keyword bootstrap validates wire names and only the JSON purpose', () => {
   const core = profile('core');
   const uses = ['JSONStructureKeywordNames'];
@@ -233,11 +246,10 @@ test('keyword bootstrap validates wire names and only the JSON purpose', () => {
   assert.throws(() => effective([], core).validate(doc), /Inactive keyword altnames/);
 });
 
-test('Bindings supplies constructor and match shapes without requiring Relations', () => {
+test('published profiles do not offer the separate Bindings proposal', () => {
   for (const name of ['construct', 'match', 'map']) {
     const fixture = read(path.join(directory, `binding-${name}.struct.json`));
-    const check = effective(fixture.$uses, profile('relations')).validate(fixture);
-    assert.equal(check.isValid, true, JSON.stringify(check.errors));
+    assert.throws(() => effective(fixture.$uses, profile('relations')), /Unknown feature JSONStructureBindings/);
   }
 });
 
@@ -258,7 +270,7 @@ test('Import and localized concepts require selection, while literal data does n
   assert.equal(selected.validate({
     ...schema, definitions: { Invalid: 'not a declaration' }
   }).isValid, false);
-  const concept = { kind: 'skos', reference: 'urn:example:term', descriptions: { en: 'Term' } };
+  const concept = { kind: 'skos', reference: 'urn:example:term', descriptions: { 'lang:en': 'Term' } };
   assert.throws(() => effective(['JSONStructureSemanticAnnotations'])
     .validate({ ...schema, concepts: [concept] }), /Inactive concept descriptions/);
   assert.equal(effective([]).validate({
@@ -270,12 +282,10 @@ test('Import and localized concepts require selection, while literal data does n
   }).isValid, true);
 });
 
-test('inactive and unknown features are rejected; Bindings remains independent', () => {
+test('inactive, duplicate, and unknown features are rejected', () => {
   assert.throws(() => effective([...fixture.$uses, fixture.$uses[0]]), /Duplicate selection/);
   assert.throws(() => effective([...fixture.$uses, 'MissingFeature']), /Unknown feature/);
   assert.throws(() => effective(fixture.$uses.filter(name => name !== 'JSONStructureSemanticAnnotations')).validate(fixture), /Inactive keyword/);
-  const withBindings = { ...clone(fixture), constructors: {} };
-  assert.throws(() => effective(fixture.$uses).validate(withBindings), /Inactive keyword constructors/);
 });
 
 test('concept reference shape and built-in URI syntax are enforced', () => {

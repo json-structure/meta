@@ -7,10 +7,7 @@
     "JSONStructureKeywordNames"
   ],
   "$offers": {
-    "JSONStructureAlternateNames": [
-      "#/definitions/extensionFeatures/AlternateNamesAddIn",
-      "#/definitions/extensionFeatures/OptionNamesAddIn"
-    ],
+    "JSONStructureAlternateNames": "#/definitions/extensionFeatures/AlternateNamesAddIn",
     "JSONStructureUnits": "#/definitions/extensionFeatures/UnitsAddIn",
     "JSONStructureConditionalComposition": "#/definitions/extensionFeatures/CompositionAddIn",
     "JSONStructureValidation": [
@@ -49,19 +46,6 @@
               "values": {
                 "type": "string"
               }
-            }
-          }
-        }
-      },
-      "OptionNamesAddIn": {
-        "type": "object",
-        "abstract": true,
-        "$extends": "#/definitions/OptionEntry",
-        "properties": {
-          "altnames": {
-            "type": "map",
-            "values": {
-              "type": "string"
             }
           }
         }
@@ -272,16 +256,11 @@
                 "string",
                 "number",
                 "boolean",
-                "null"
+                "null",
+                {
+                  "$ref": "#/definitions/OpenEnumMarker"
+                }
               ]
-            }
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": {
-                "$ref": "#/definitions/OptionEntry"
-              }
             }
           },
           "maxLength": {

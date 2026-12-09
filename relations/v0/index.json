@@ -11,9 +11,6 @@
     "features": {
       "$importdefs": "https://json-structure.org/meta/extended/v0/#/definitions/relationsExtension/features"
     },
-    "bindings": {
-      "$importdefs": "https://json-structure.org/meta/extended/v0/#/definitions/relationsExtension/bindings"
-    },
     "relations": {
       "$importdefs": "https://json-structure.org/meta/extended/v0/#/definitions/relationsExtension/relations"
     }
