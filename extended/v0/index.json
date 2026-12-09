@@ -3,7 +3,8 @@
   "$id": "https://json-structure.org/meta/extended/v0/#",
   "$import": "https://json-structure.org/meta/core/v0/#",
   "$uses": [
-    "JSONStructureImport"
+    "JSONStructureImport",
+    "JSONStructureKeywordNames"
   ],
   "$offers": {
     "JSONStructureAlternateNames": [
@@ -137,11 +138,13 @@
         "description": "Feature reference for imported definitions.",
         "type": "object",
         "properties": {
-          "$import": {
+          "import": {
+            "altnames": { "json": "$import" },
             "type": "uri",
             "description": "A reference to an existing namespace definition"
           },
-          "$importdefs": {
+          "importdefs": {
+            "altnames": { "json": "$importdefs" },
             "type": "uri",
             "description": "A reference to an existing namespace definition"
           }

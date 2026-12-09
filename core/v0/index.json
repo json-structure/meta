@@ -3,7 +3,22 @@
     "$id": "https://json-structure.org/meta/core/v0/#",
     "name": "JSONStructure",
     "$root": "#/definitions/SchemaDocument",
+    "$offers": { "JSONStructureKeywordNames": "#/definitions/KeywordNamesAddIn" },
+    "$uses": ["JSONStructureKeywordNames"],
     "definitions": {
+        "KeywordNamesAddIn": {
+            "type": "object",
+            "abstract": true,
+            "$extends": "#/definitions/Property",
+            "properties": {
+                "altnames": {
+                    "type": "object",
+                    "properties": { "json": { "type": "string" } },
+                    "required": ["json"],
+                    "additionalProperties": false
+                }
+            }
+        },
         "NoType": {
             "type": "object",
             "description": "Description and examples as base for all types",
@@ -143,7 +158,8 @@
             "type": "object",
             "description": "A reference to an existing type definition",
             "properties": {
-                "$ref": {
+                "ref": {
+                    "altnames": { "json": "$ref" },
                     "type": "jsonpointer",
                     "description": "A JSON Pointer to an existing type definition within the same schema document"
                 },
@@ -190,7 +206,8 @@
                     "type": "boolean",
                     "description": "Whether this object is abstract and cannot be instantiated"
                 },
-                "$extends": {
+                "extends": {
+                    "altnames": { "json": "$extends" },
                     "type": [
                         { "$ref": "#/definitions/TypeReference" },
                         { "$ref": "#/definitions/TypeReferenceArray" }
@@ -320,7 +337,8 @@
                     "type": "boolean",
                     "description": "Whether this object is abstract and cannot be instantiated"
                 },
-                "$extends": {
+                "extends": {
+                    "altnames": { "json": "$extends" },
                     "type": [
                         { "$ref": "#/definitions/TypeReference" },
                         { "$ref": "#/definitions/TypeReferenceArray" }
@@ -360,7 +378,8 @@
                     "enum": ["choice"],
                     "description": "The type of the schema. Must be 'choice'"
                 },                
-                "$extends": {
+                "extends": {
+                    "altnames": { "json": "$extends" },
                     "type": [
                         { "$ref": "#/definitions/TypeReference" },
                         { "$ref": "#/definitions/TypeReferenceArray" }
@@ -444,35 +463,42 @@
                 ]
             }
         },
+        "AddInPointers": {
+            "type": "set",
+            "items": { "type": "jsonpointer" }
+        },
         "SchemaDocument": {
             "type": "object",
             "$extends": "#/definitions/OptionalType",
             "properties": {
-                "$schema": {
+                "schema": {
+                    "altnames": { "json": "$schema" },
                     "type": "uri",
                     "const": "https://json-structure.org/meta/core/v0/#"
                 },
-                "$id": {
+                "id": {
+                    "altnames": { "json": "$id" },
                     "type": "uri",
                     "description": "The unique identifier for this schema document"
                 },
-                "$root": {
+                "root": {
+                    "altnames": { "json": "$root" },
                     "type": "jsonpointer",
                     "description": "The root type of this schema document"
                 },
                 "definitions": {
                     "type": { "$ref": "#/definitions/Namespace" }
                 },
-                "$offers": {
+                "offers": {
+                    "altnames": { "json": "$offers" },
                     "type": "map",
                     "values": {
-                        "type": {
-                            "$ref": "#/definitions/TypeReference"
-                        }
+                        "type": ["jsonpointer", { "$ref": "#/definitions/AddInPointers" }]
                     },
                     "description": "Add-in types offered by this schema"
                 },
-                "$uses": {
+                "uses": {
+                    "altnames": { "json": "$uses" },
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -481,7 +507,7 @@
                 }
             },
             "required": [
-                "$schema"
+                "schema"
             ],
             "additionalProperties": false
         }
