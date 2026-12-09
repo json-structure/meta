@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-structure.org/meta/core/v0/#",
+  "$id": "https://example.org/meta-fixture/types",
+  "name": "ImportedTypes",
+  "definitions": {
+    "ImportedLabel": { "type": "string" }
+  }
+}
