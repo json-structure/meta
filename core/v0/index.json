@@ -3,7 +3,33 @@
     "$id": "https://json-structure.org/meta/core/v0/#",
     "name": "JSONStructure",
     "$root": "#/definitions/SchemaDocument",
+    "$offers": {
+        "JSONStructureImport": "#/definitions/features/ImportDocumentAddIn",
+        "JSONStructureKeywordNames": "#/definitions/KeywordNamesAddIn"
+    },
+    "$uses": [
+        "JSONStructureKeywordNames"
+    ],
     "definitions": {
+        "KeywordNamesAddIn": {
+            "type": "object",
+            "abstract": true,
+            "$extends": "#/definitions/Property",
+            "properties": {
+                "altnames": {
+                    "type": "object",
+                    "properties": {
+                        "json": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "json"
+                    ],
+                    "additionalProperties": false
+                }
+            }
+        },
         "NoType": {
             "type": "object",
             "description": "Description and examples as base for all types",
@@ -127,14 +153,6 @@
                 "abstract": {
                     "type": "boolean"
                 },
-                "$extends": {
-                    "type": [
-                        "jsonpointer",
-                        {
-                            "$ref": "#/definitions/TypeReferenceArray"
-                        }
-                    ]
-                },
                 "additionalProperties": {
                     "type": [
                         "boolean",
@@ -142,6 +160,17 @@
                             "$ref": "#/definitions/TypeReference"
                         }
                     ]
+                },
+                "extends": {
+                    "type": [
+                        "jsonpointer",
+                        {
+                            "$ref": "#/definitions/TypeReferenceArray"
+                        }
+                    ],
+                    "altnames": {
+                        "json": "$extends"
+                    }
                 }
             }
         },
@@ -295,7 +324,10 @@
             "type": "object",
             "description": "A reference to an existing type definition",
             "properties": {
-                "$ref": {
+                "ref": {
+                    "altnames": {
+                        "json": "$ref"
+                    },
                     "type": "jsonpointer",
                     "description": "A JSON Pointer to an existing type definition within the same schema document"
                 },
@@ -342,13 +374,16 @@
                     "type": "boolean",
                     "description": "Whether this object is abstract and cannot be instantiated"
                 },
-                "$extends": {
+                "extends": {
                     "type": [
                         "jsonpointer",
                         {
                             "$ref": "#/definitions/TypeReferenceArray"
                         }
-                    ]
+                    ],
+                    "altnames": {
+                        "json": "$extends"
+                    }
                 },
                 "properties": {
                     "type": "map",
@@ -473,13 +508,16 @@
                     "type": "boolean",
                     "description": "Whether this object is abstract and cannot be instantiated"
                 },
-                "$extends": {
+                "extends": {
                     "type": [
                         "jsonpointer",
                         {
                             "$ref": "#/definitions/TypeReferenceArray"
                         }
-                    ]
+                    ],
+                    "altnames": {
+                        "json": "$extends"
+                    }
                 },
                 "properties": {
                     "type": "map",
@@ -516,14 +554,6 @@
                     ],
                     "description": "The type of the schema. Must be 'choice'"
                 },
-                "$extends": {
-                    "type": [
-                        "jsonpointer",
-                        {
-                            "$ref": "#/definitions/TypeReferenceArray"
-                        }
-                    ]
-                },
                 "choices": {
                     "type": "map",
                     "values": {
@@ -536,6 +566,17 @@
                 "selector": {
                     "type": "string",
                     "description": "The property name to discriminate the inline union"
+                },
+                "extends": {
+                    "type": [
+                        "jsonpointer",
+                        {
+                            "$ref": "#/definitions/TypeReferenceArray"
+                        }
+                    ],
+                    "altnames": {
+                        "json": "$extends"
+                    }
                 }
             },
             "required": [
@@ -604,29 +645,44 @@
         "Namespace": {
             "type": "object",
             "properties": {
-                "$import": {
-                    "type": "uri"
+                "import": {
+                    "type": "uri",
+                    "altnames": {
+                        "json": "$import"
+                    }
                 },
-                "$importdefs": {
-                    "type": "uri"
+                "importdefs": {
+                    "type": "uri",
+                    "altnames": {
+                        "json": "$importdefs"
+                    }
                 }
             },
             "additionalProperties": {
                 "$ref": "#/definitions/NamespaceValue"
             }
         },
+        "AddInPointers": {
+            "type": "set",
+            "items": {
+                "type": "jsonpointer"
+            }
+        },
         "SchemaDocument": {
             "type": "object",
             "$extends": "#/definitions/OptionalType",
             "properties": {
-                "$schema": {
-                    "type": "uri"
-                },
-                "$id": {
+                "id": {
+                    "altnames": {
+                        "json": "$id"
+                    },
                     "type": "uri",
                     "description": "The unique identifier for this schema document"
                 },
-                "$root": {
+                "root": {
+                    "altnames": {
+                        "json": "$root"
+                    },
                     "type": "jsonpointer",
                     "description": "The root type of this schema document"
                 },
@@ -635,7 +691,7 @@
                         "$ref": "#/definitions/Namespace"
                     }
                 },
-                "$offers": {
+                "offers": {
                     "type": "map",
                     "values": {
                         "type": [
@@ -644,21 +700,33 @@
                                 "$ref": "#/definitions/AddInPointers"
                             }
                         ]
-                    }
-                },
-                "$uses": {
-                    "type": "set",
-                    "items": {
-                        "type": "string"
+                    },
+                    "altnames": {
+                        "json": "$offers"
                     }
                 },
                 "name": {
                     "type": "string"
+                },
+                "schema": {
+                    "type": "uri",
+                    "altnames": {
+                        "json": "$schema"
+                    }
+                },
+                "uses": {
+                    "type": "set",
+                    "items": {
+                        "type": "string"
+                    },
+                    "altnames": {
+                        "json": "$uses"
+                    }
                 }
             },
             "required": [
-                "$schema",
-                "$id",
+                "schema",
+                "id",
                 "name"
             ],
             "additionalProperties": false
@@ -715,28 +783,28 @@
             ],
             "additionalProperties": false
         },
-        "AddInPointers": {
-            "type": "set",
-            "items": {
-                "type": "jsonpointer"
-            }
-        },
         "ImportReference": {
             "type": "object",
             "properties": {
-                "$import": {
-                    "type": "uri"
+                "import": {
+                    "type": "uri",
+                    "altnames": {
+                        "json": "$import"
+                    }
                 },
-                "$importdefs": {
-                    "type": "uri"
+                "importdefs": {
+                    "type": "uri",
+                    "altnames": {
+                        "json": "$importdefs"
+                    }
                 }
             },
             "required": [
                 [
-                    "$import"
+                    "import"
                 ],
                 [
-                    "$importdefs"
+                    "importdefs"
                 ]
             ],
             "additionalProperties": {
@@ -765,11 +833,17 @@
                 "abstract": true,
                 "$extends": "#/definitions/SchemaDocument",
                 "properties": {
-                    "$import": {
-                        "type": "uri"
+                    "import": {
+                        "type": "uri",
+                        "altnames": {
+                            "json": "$import"
+                        }
                     },
-                    "$importdefs": {
-                        "type": "uri"
+                    "importdefs": {
+                        "type": "uri",
+                        "altnames": {
+                            "json": "$importdefs"
+                        }
                     }
                 }
             }
@@ -812,8 +886,5 @@
                 "uint16"
             ]
         }
-    },
-    "$offers": {
-        "JSONStructureImport": "#/definitions/features/ImportDocumentAddIn"
     }
 }

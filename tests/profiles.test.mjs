@@ -62,13 +62,15 @@ function effective(uses, document = profile('extended')) {
     .map(([name]) => name)])];
   const keywords = new Map();
   const coreKeywords = new Set(Object.entries(profile('core').definitions)
-    .filter(([name]) => name !== 'features')
-    .flatMap(([, definition]) => Object.keys(definition.properties ?? {})));
+    .filter(([name]) => name !== 'features' && name !== 'KeywordNamesAddIn')
+    .flatMap(([, definition]) => Object.entries(definition.properties ?? {})
+      .map(([name, property]) => property.altnames?.json ?? name)));
   for (const [name, pointers] of Object.entries(result.$offers)) {
     for (const selected of Array.isArray(pointers) ? pointers : [pointers]) {
       const contribution = pointer(result, selected);
       assert.ok(contribution, selected);
-      for (const key of Object.keys(contribution.properties)) {
+      for (const [logical, property] of Object.entries(contribution.properties)) {
+        const key = property.altnames?.json ?? logical;
         if (coreKeywords.has(key) && !key.startsWith('$import')) continue;
         if (!keywords.has(key)) keywords.set(key, new Set());
         keywords.get(key).add(name);
@@ -110,6 +112,18 @@ function effective(uses, document = profile('extended')) {
       Object.assign(node, flatten(node));
       delete node.$extends;
     }
+  });
+  // The SDK validates literal JSON keys. Bind property and required names on
+  // the assembled copy, not on the input instance or the published profile.
+  walk(result.definitions, node => {
+    if (node.type !== 'object' && node.type !== 'tuple') return;
+    const properties = Object.entries(node.properties ?? {});
+    if (!properties.some(([, p]) => p.altnames?.json)) return;
+    const wire = name => node.properties[name]?.altnames?.json ?? name;
+    if (node.required) node.required = node.required.map(n => Array.isArray(n) ? n.map(wire) : wire(n));
+    const bound = Object.fromEntries(properties.map(([name, p]) => [wire(name), p]));
+    assert.equal(Object.keys(bound).length, properties.length, 'Duplicate JSON property name');
+    node.properties = bound;
   });
   result.$uses = uses;
   function validate(schema) {
@@ -198,6 +212,25 @@ test('nullable facets fit the proposed metadata shape and Validation retains its
   const relations = assemble(profile('relations'));
   assert.ok(relations.definitions.relations);
   assert.deepEqual(relations.definitions.relations, relations.definitions.relationsExtension.relations);
+});
+
+test('keyword bootstrap validates wire names and only the JSON purpose', () => {
+  const core = profile('core');
+  const uses = ['JSONStructureKeywordNames'];
+  const { validate } = effective(uses, core);
+  const doc = {
+    $schema: core.$id, $id: 'https://example.org/tagged', name: 'Tagged',
+    $uses: uses, type: 'object',
+    properties: { tag: { type: 'string', altnames: { json: '$type' } } }
+  };
+  const valid = validate(doc);
+  assert.equal(valid.isValid, true, JSON.stringify(valid.errors));
+  const { $id: id, ...rest } = doc;
+  assert.equal(validate({ ...rest, id }).isValid, false);
+  const extra = clone(doc);
+  extra.properties.tag.altnames['lang:en'] = 'Tag';
+  assert.equal(validate(extra).isValid, false);
+  assert.throws(() => effective([], core).validate(doc), /Inactive keyword altnames/);
 });
 
 test('Bindings supplies constructor and match shapes without requiring Relations', () => {

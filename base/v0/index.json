@@ -3,7 +3,8 @@
   "$id": "https://json-structure.org/meta/base/v0/#",
   "$import": "https://json-structure.org/meta/core/v0/#",
   "$uses": [
-    "JSONStructureImport"
+    "JSONStructureImport",
+    "JSONStructureKeywordNames"
   ],
   "$offers": {
     "JSONStructureAlternateNames": [
@@ -363,14 +364,6 @@
           "abstract": {
             "type": "boolean"
           },
-          "$extends": {
-            "type": [
-              "jsonpointer",
-              {
-                "$ref": "#/definitions/TypeReferenceArray"
-              }
-            ]
-          },
           "additionalProperties": {
             "type": [
               "boolean",
@@ -378,6 +371,17 @@
                 "$ref": "#/definitions/TypeReference"
               }
             ]
+          },
+          "extends": {
+            "type": [
+              "jsonpointer",
+              {
+                "$ref": "#/definitions/TypeReferenceArray"
+              }
+            ],
+            "altnames": {
+              "json": "$extends"
+            }
           },
           "minimum": {
             "type": [

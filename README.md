@@ -10,6 +10,12 @@ The specialized profiles import Extended without redefining its offers.
 This avoids an Extended-to-Semantic-to-Extended import cycle and duplicate Core
 type models.
 
+Core declares keyword properties using logical identifiers. For example,
+`required` refers to `schema` while `altnames.json` gives the JSON key
+`$schema`. Core and Base select `JSONStructureKeywordNames`, a bootstrap
+that permits only `altnames.json` on property declarations. Consumers that
+need other purposes select the full Alternate Names feature instead.
+
 Validation's specialized profile retains default Validation, Units, and
 Conditional Composition contributions through local add-in pointers;
 Extended only advertises them for explicit selection.

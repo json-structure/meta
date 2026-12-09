@@ -15,6 +15,7 @@ const map = values => ({ type: 'map', values });
 const array = items => ({ type: 'array', items });
 const text = { type: 'string' };
 const count = { type: 'integer' };
+const keyword = (name, declaration) => ({ ...declaration, altnames: { json: `$${name}` } });
 const ids = Object.fromEntries(['core', 'base', 'extended', 'semantic-annotations', 'relations', 'validation']
   .map(name => [name, `https://json-structure.org/meta/${name}/v0/#`]));
 
@@ -90,16 +91,20 @@ Object.assign(common, {
   propertyOrder: array(text),
   required: structuredClone(definitions.ObjectType.properties.required),
   abstract: { type: 'boolean' },
-  $extends: extendsType,
+  extends: keyword('extends', extendsType),
   additionalProperties: { type: ['boolean', { $ref: '#/definitions/TypeReference' }] }
 });
 for (const name of ['ObjectType', 'TupleType', 'ChoiceType']) {
-  definitions[name].properties.$extends = extendsType;
+  definitions[name].properties.extends = keyword('extends', extendsType);
 }
+const imports = {
+  import: keyword('import', { type: 'uri' }),
+  importdefs: keyword('importdefs', { type: 'uri' })
+};
 definitions.ImportReference = {
   type: 'object',
-  properties: { $import: { type: 'uri' }, $importdefs: { type: 'uri' } },
-  required: [['$import'], ['$importdefs']],
+  properties: imports,
+  required: [['import'], ['importdefs']],
   additionalProperties: { $ref: '#/definitions/NamespaceValue' }
 };
 definitions.NamespaceValue = {
@@ -112,24 +117,25 @@ definitions.NamespaceValue = {
 };
 definitions.Namespace = {
   type: 'object',
-  properties: { $import: { type: 'uri' }, $importdefs: { type: 'uri' } },
+  properties: imports,
   additionalProperties: { $ref: '#/definitions/NamespaceValue' }
 };
 Object.assign(definitions.SchemaDocument.properties, {
-  $schema: { type: 'uri' },
+  schema: keyword('schema', { type: 'uri' }),
   name: text,
-  $offers: map({ type: ['jsonpointer', { $ref: '#/definitions/AddInPointers' }] }),
-  $uses: { type: 'set', items: text }
+  offers: keyword('offers', map({ type: ['jsonpointer', { $ref: '#/definitions/AddInPointers' }] })),
+  uses: keyword('uses', { type: 'set', items: text })
 });
-definitions.SchemaDocument.required = ['$schema', '$id', 'name'];
+definitions.SchemaDocument.required = ['schema', 'id', 'name'];
 definitions.features ??= {};
 definitions.features.ImportDocumentAddIn = {
   type: 'object',
   abstract: true,
   $extends: '#/definitions/SchemaDocument',
-  properties: { $import: { type: 'uri' }, $importdefs: { type: 'uri' } }
+  properties: imports
 };
 core.$offers ??= {};
+core.$offers.JSONStructureKeywordNames = '#/definitions/KeywordNamesAddIn';
 core.$offers.JSONStructureImport = '#/definitions/features/ImportDocumentAddIn';
 save('core', core, 4);
 
@@ -189,7 +195,7 @@ features.ConstraintFragment = {
 };
 const base = {
   $schema: ids.core, $id: ids.base, $import: ids.core,
-  $uses: ['JSONStructureImport'],
+  $uses: ['JSONStructureImport', 'JSONStructureKeywordNames'],
   $offers: {
     JSONStructureAlternateNames: [altnames, optionNames],
     JSONStructureUnits: units,
